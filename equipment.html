@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Management - Equipment List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .username {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .equipment-section {
+            margin-bottom: 35px;
+        }
+
+        .equipment-title {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .equipment-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .equipment-item:hover {
+            background: #e8eef7;
+            transform: translateX(5px);
+        }
+
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .equipment-label {
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .serial-input-wrapper {
+            flex: 1;
+            margin-left: 32px;
+            display: none;
+        }
+
+        .serial-input-wrapper.active {
+            display: block;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 40px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .reset-btn {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .reset-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .equipment-icon {
+            font-size: 18px;
+            margin-right: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .back-btn {
+                width: 100%;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <h1>📋 Equipment List</h1>
+                <div class="username" id="userDisplay">User: -</div>
+            </div>
+            <button class="back-btn" onclick="goBack()">← Back</button>
+        </div>
+
+        <div class="content">
+            <div class="success-message" id="successMessage">
+                ✓ Equipment information saved successfully!
+            </div>
+
+            <form id="equipmentForm">
+                <div class="equipment-section">
+                    <div class="equipment-title">🖥️ Equipment Checklist</div>
+
+                    <!-- Mouse -->
+                    <div class="equipment-item">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" id="mouse" name="mouse">
+                            <label for="mouse" class="equipment-label">
+                                <span class="equipment-icon">🖱️</span>Mouse
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Keyboard -->
+                    <div class="equipment-item">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" id="keyboard" name="keyboard">
+                            <label for="keyboard" class="equipment-label">
+                                <span class="equipment-icon">⌨️</span>Keyboard
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Monitor -->
+                    <div class="equipment-item">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" id="monitor" name="monitor">
+                            <label for="monitor" class="equipment-label">
+                                <span class="equipment-icon">🖥️</span>Monitor
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Monitor Serial Number -->
+                    <div class="serial-input-wrapper" id="serialWrapper">
+                        <label for="monitorSerial" style="display: block; margin-bottom: 8px; color: #666; font-size: 14px;">Monitor Serial Number</label>
+                        <input type="text" id="monitorSerial" placeholder="Enter monitor serial number..." name="monitorSerial">
+                    </div>
+
+                    <!-- Headsets -->
+                    <div class="equipment-item">
+                        <div class="checkbox-wrapper">
+                            <input type="checkbox" id="headsets" name="headsets">
+                            <label for="headsets" class="equipment-label">
+                                <span class="equipment-icon">🎧</span>Headsets
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="submit-btn">✓ Save & View Summary</button>
+                    <button type="reset" class="reset-btn">↻ Clear All</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Summary -->
+    <div id="summaryModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);">
+            <h2 style="color: #333; margin-bottom: 20px; font-size: 22px;">📊 Equipment Summary</h2>
+            <div id="summaryContent"></div>
+            <div style="display: flex; gap: 10px; margin-top: 25px;">
+                <button onclick="closeSummary()" style="flex: 1; padding: 12px; background: #e0e0e0; color: #333; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Close</button>
+                <button onclick="downloadSummary()" style="flex: 1; padding: 12px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">⬇️ Download</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get selected user from localStorage
+        const selectedUserId = localStorage.getItem('selectedUserId');
+        const selectedUsername = localStorage.getItem('selectedUsername');
+
+        // Initialize user display
+        if (selectedUsername) {
+            document.getElementById('userDisplay').textContent = `User: ${selectedUsername}`;
+        } else {
+            window.location.href = 'index.html';
+        }
+
+        // Handle monitor checkbox to show/hide serial number input
+        const monitorCheckbox = document.getElementById('monitor');
+        const serialWrapper = document.getElementById('serialWrapper');
+
+        monitorCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                serialWrapper.classList.add('active');
+            } else {
+                serialWrapper.classList.remove('active');
+                document.getElementById('monitorSerial').value = '';
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('equipmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            displaySummary();
+            showSuccessMessage();
+        });
+
+        function showSuccessMessage() {
+            const msg = document.getElementById('successMessage');
+            msg.classList.add('show');
+            setTimeout(() => {
+                msg.classList.remove('show');
+            }, 3000);
+        }
+
+        function displaySummary() {
+            const equipmentData = {
+                username: selectedUsername,
+                timestamp: new Date().toLocaleString(),
+                equipment: {
+                    mouse: document.getElementById('mouse').checked,
+                    keyboard: document.getElementById('keyboard').checked,
+                    monitor: document.getElementById('monitor').checked,
+                    monitorSerial: document.getElementById('monitorSerial').value || 'N/A',
+                    headsets: document.getElementById('headsets').checked
+                }
+            };
+
+            let summaryHTML = `
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <p style="margin: 8px 0; color: #333;">
+                        <strong>Username:</strong> ${equipmentData.username}
+                    </p>
+                    <p style="margin: 8px 0; color: #666; font-size: 13px;">
+                        <strong>Recorded:</strong> ${equipmentData.timestamp}
+                    </p>
+                </div>
+
+                <div style="border-left: 4px solid #667eea; padding: 15px; margin-bottom: 20px; background: #f0f4ff;">
+                    <h3 style="color: #667eea; margin-bottom: 15px; font-size: 16px;">Equipment Status</h3>
+            `;
+
+            const items = [
+                { label: '🖱️ Mouse', key: 'mouse' },
+                { label: '⌨️ Keyboard', key: 'keyboard' },
+                { label: '🖥️ Monitor', key: 'monitor' },
+                { label: '🎧 Headsets', key: 'headsets' }
+            ];
+
+            items.forEach(item => {
+                const status = equipmentData.equipment[item.key] ? '✓ Present' : '✗ Not Present';
+                const color = equipmentData.equipment[item.key] ? '#28a745' : '#dc3545';
+                summaryHTML += `
+                    <p style="margin: 10px 0; color: #333; display: flex; justify-content: space-between;">
+                        <span>${item.label}</span>
+                        <span style="color: ${color}; font-weight: 600;">${status}</span>
+                    </p>
+                `;
+            });
+
+            if (equipmentData.equipment.monitor) {
+                summaryHTML += `
+                    <p style="margin: 10px 0; color: #333; display: flex; justify-content: space-between;">
+                        <span>Monitor Serial #</span>
+                        <span style="color: #667eea; font-weight: 500;">${equipmentData.equipment.monitorSerial}</span>
+                    </p>
+                `;
+            }
+
+            summaryHTML += '</div>';
+
+            document.getElementById('summaryContent').innerHTML = summaryHTML;
+            document.getElementById('summaryModal').style.display = 'flex';
+
+            // Store data in sessionStorage for download
+            window.currentEquipmentData = equipmentData;
+        }
+
+        function closeSummary() {
+            document.getElementById('summaryModal').style.display = 'none';
+        }
+
+        function downloadSummary() {
+            const data = window.currentEquipmentData;
+            if (!data) return;
+
+            let content = `EQUIPMENT MANAGEMENT REPORT\n`;
+            content += `=====================================\n\n`;
+            content += `Username: ${data.username}\n`;
+            content += `Date & Time: ${data.timestamp}\n\n`;
+            content += `EQUIPMENT CHECKLIST:\n`;
+            content += `─────────────────────\n`;
+            content += `Mouse: ${data.equipment.mouse ? 'Present' : 'Not Present'}\n`;
+            content += `Keyboard: ${data.equipment.keyboard ? 'Present' : 'Not Present'}\n`;
+            content += `Monitor: ${data.equipment.monitor ? 'Present' : 'Not Present'}\n`;
+            if (data.equipment.monitor) {
+                content += `Monitor Serial Number: ${data.equipment.monitorSerial}\n`;
+            }
+            content += `Headsets: ${data.equipment.headsets ? 'Present' : 'Not Present'}\n\n`;
+            content += `=====================================\n`;
+            content += `Report Generated: ${new Date().toLocaleString()}\n`;
+
+            // Create blob and download
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `equipment_${data.username}_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        }
+
+        function goBack() {
+            if (confirm('Are you sure? Any unsaved data will be lost.')) {
+                localStorage.removeItem('selectedUserId');
+                localStorage.removeItem('selectedUsername');
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('summaryModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSummary();
+            }
+        });
+    </script>
+</body>
+</html>
